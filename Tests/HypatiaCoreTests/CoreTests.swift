@@ -2,7 +2,7 @@ import XCTest
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
-@testable import HypathiaCore
+@testable import HypatiaCore
 
 final class CoreTests: XCTestCase {
     let t0 = Date(timeIntervalSince1970: 0)

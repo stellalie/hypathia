@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import HypathiaCore
+import HypatiaCore
 import ScreenCaptureKit
 
 /// Hears what the Mac plays (the call) and, if asked, the microphone.

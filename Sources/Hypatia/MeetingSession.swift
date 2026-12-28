@@ -1,7 +1,7 @@
 import AVFoundation
 import CoreGraphics
 import Foundation
-import HypathiaCore
+import HypatiaCore
 
 @MainActor
 final class MeetingSession {
@@ -121,7 +121,7 @@ final class MeetingSession {
         }
         guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
             view.needsPermission = true
-            view.message = "Your Mac must allow this first. Turn on Hypathia in the list, then quit and reopen it."
+            view.message = "Your Mac must allow this first. Turn on Hypatia in the list, then quit and reopen it."
             return
         }
         run += 1

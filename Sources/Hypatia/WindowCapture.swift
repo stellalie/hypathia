@@ -1,5 +1,5 @@
 import AppKit
-import HypathiaCore
+import HypatiaCore
 import ScreenCaptureKit
 
 /// Takes still pictures of one window the person picked. Nothing is written to disk.

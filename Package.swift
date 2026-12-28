@@ -2,11 +2,11 @@
 import PackageDescription
 
 var targets: [Target] = [
-    .target(name: "HypathiaCore"),
-    .testTarget(name: "HypathiaCoreTests", dependencies: ["HypathiaCore"]),
+    .target(name: "HypatiaCore"),
+    .testTarget(name: "HypatiaCoreTests", dependencies: ["HypatiaCore"]),
 ]
 #if os(macOS)
-targets.append(.executableTarget(name: "Hypathia", dependencies: ["HypathiaCore"]))
+targets.append(.executableTarget(name: "Hypatia", dependencies: ["HypatiaCore"]))
 #endif
 
-let package = Package(name: "Hypathia", platforms: [.macOS(.v15)], targets: targets, swiftLanguageModes: [.v5])
+let package = Package(name: "Hypatia", platforms: [.macOS(.v15)], targets: targets, swiftLanguageModes: [.v5])

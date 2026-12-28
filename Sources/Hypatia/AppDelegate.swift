@@ -1,5 +1,5 @@
 import AppKit
-import HypathiaCore
+import HypatiaCore
 import WebKit
 
 @MainActor
@@ -18,7 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         // No minimise button: while it listens, the window with its red light stays in sight.
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 760),
                           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        window.title = "Hypathia"
+        window.title = "Hypatia"
         window.isReleasedWhenClosed = false
         window.level = .floating
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -80,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             holder.submenu = menu
             bar.addItem(holder)
         }
-        add("Hypathia", [("Quit Hypathia", #selector(NSApplication.terminate(_:)), "q")])
+        add("Hypatia", [("Quit Hypatia", #selector(NSApplication.terminate(_:)), "q")])
         add("Edit", [("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"),
                      ("Cut", #selector(NSText.cut(_:)), "x"), ("Copy", #selector(NSText.copy(_:)), "c"),
                      ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a")])

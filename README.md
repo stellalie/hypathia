@@ -1,4 +1,4 @@
-# Hypathia
+# Hypatia
 
 A friendly meeting helper for the Mac: a live summary, a live diagram, and good questions to ask. It listens to the call and, if you want, looks at one window. First version, still being tested.
 
@@ -13,4 +13,4 @@ What goes where: call sound to ElevenLabs, its text plus your notes to Claude, d
 
 After a rebuild, macOS may ask for the permission and Keychain access again, because the app is not signed with a developer account.
 
-Code: `Sources/HypathiaCore` has the logic (tests: `swift test`), `Sources/Hypathia` the Mac parts, `web/index.html` the window. The Claude models are one line each in `ClaudeAPI.swift`.
+Code: `Sources/HypatiaCore` has the logic (tests: `swift test`), `Sources/Hypatia` the Mac parts, `web/index.html` the window. The Claude models are one line each in `ClaudeAPI.swift`.

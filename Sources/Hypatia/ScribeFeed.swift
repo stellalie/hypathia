@@ -1,5 +1,5 @@
 import Foundation
-import HypathiaCore
+import HypatiaCore
 
 /// Sends one stream of sound to ElevenLabs and hands back finished phrases. Reconnects by itself.
 actor ScribeFeed {

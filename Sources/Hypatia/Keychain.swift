@@ -3,7 +3,7 @@ import Security
 
 enum Keychain {
     private static func query(_ name: String) -> [CFString: Any] {
-        [kSecClass: kSecClassGenericPassword, kSecAttrService: "com.stellalie.hypathia", kSecAttrAccount: name]
+        [kSecClass: kSecClassGenericPassword, kSecAttrService: "com.stellalie.hypatia", kSecAttrAccount: name]
     }
     static func read(_ name: String) -> String? {
         var q = query(name)
