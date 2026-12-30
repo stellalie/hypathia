@@ -1,0 +1,17 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: ./build.sh --no-open
+      - run: ditto -c -k --keepParent "Hypatia.app" "Hypatia.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hypatia
+          path: Hypatia.zip

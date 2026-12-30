@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hypatia</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f3f5f7);--mute:light-dark(#4d5862,#a9b4be);--line:light-dark(#c9d0d6,#3a444e);--slab:light-dark(#101418,#f3f5f7);--on:light-dark(#fff,#101418);--open:#ffd84a;--bad:light-dark(#c0262d,#ff8b8b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:16px 16px 96px}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 6px;color:var(--mute)}p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+#where{color:var(--mute);font-size:14px}
+#now{font-weight:700;font-size:clamp(22px,3.4vw,32px);line-height:1.2;margin-bottom:16px;max-width:32em;text-wrap:balance}
+.cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+#ask{background:var(--slab);color:var(--on);padding:16px;border-radius:12px}
+#ask h2{color:inherit}
+#ask li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--on) 25%,transparent)}
+#ask li:first-child{border:0;padding-top:0}#ask li:first-child .q{font-size:20px;line-height:1.3}
+.q{font-weight:700}.why{font-size:14px;margin-top:4px}
+ul{list-style:none;margin:0;padding:0}
+#map{position:relative}#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.n{position:absolute;padding:8px 6px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font-size:13px;line-height:1.3;overflow-wrap:break-word}
+.n b{display:block;font-size:14px}.n.open{background:var(--open);border:2px dashed #101418;color:#101418}
+.n.decided{border-color:var(--ink)}.n.problem{border-color:var(--bad)}.n.problem i{color:var(--bad)}
+.n.going{border-style:dotted;color:var(--mute)}.n.going b{text-decoration:line-through}.n i{font-style:normal;font-weight:600;display:block}
+.facts{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.facts li{padding:4px 0;font-weight:600}
+section.tool{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+textarea{width:100%;font:16px/1.5 system-ui,sans-serif;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);display:block}
+label{font-weight:600;display:block;margin:14px 0 4px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.small{font-size:14px;color:var(--mute)}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+#words{white-space:pre-wrap}#reply{margin-top:12px;font-size:18px;white-space:pre-wrap}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px}
+nav div{max-width:1208px;margin:auto;display:flex;gap:8px;align-items:center}nav .main{flex:1;max-width:320px}#msg{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:899px){#ask li:not(:first-child) .why+.why{display:none}nav div{flex-wrap:wrap}}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px}#ask{order:2}}
+#light{display:inline-flex;align-items:center;gap:8px;font-weight:700}#light::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line)}
+#light.on::before{background:#e0202b}#light.on{color:var(--bad)}
+input[type=password],select{width:100%;font:inherit;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;margin:0}.check input{width:20px;height:20px}
+</style></head><body>
+<main>
+<header><span id="light" role="status">Not listening</span><span id="where" class="small"></span></header>
+<p id="now" aria-live="polite"></p>
+<div id="live">
+<div class="cols">
+ <div id="ask"><h2>Ask this</h2><ul id="qs"></ul></div>
+ <div><div id="map" role="img"></div></div>
+</div>
+<section class="tool facts"><div><h2>Decided</h2><ul id="dec"></ul></div><div><h2>For you</h2><ul id="me"></ul></div></section>
+</div>
+<section class="tool" id="help">
+ <h2>Lost, or something feels off?</h2>
+ <label for="rough">Type it roughly</label>
+ <textarea id="rough" rows="2" maxlength="1000" placeholder="something about retries worries me"></textarea>
+ <div class="row"><button id="toQ" class="main">Turn it into a question</button><button id="explain">Explain this bit</button></div>
+ <p id="reply" aria-live="polite"></p>
+</section>
+<section class="tool">
+ <label class="check"><input type="checkbox" id="mic"> Hear me too (wear headphones; doubles the speech cost)</label>
+ <label for="window">Look at a window too</label>
+ <select id="window"><option value="0">No, only listen</option></select>
+ <p class="small">Pick the Zoom window to read slides, shared screens and the chat panel if it is open there. Pictures go to Claude when the window changes.</p>
+ <label for="notes">My notes, one per line</label>
+ <textarea id="notes" rows="7" placeholder="Payments API allows 50 requests a second."></textarea>
+ <p class="small">Notes stay on this Mac, but go to Claude with each update.</p>
+ <details id="settings"><summary>Settings</summary>
+  <label for="eleven">ElevenLabs key</label><input type="password" id="eleven" autocomplete="off">
+  <label for="route">Reach Claude through</label>
+  <select id="route"><option value="claude">A Claude key</option><option value="bedrock">Amazon Bedrock</option></select>
+  <div id="amazon" hidden><label for="region">Amazon region</label>
+  <select id="region"><option value="ap-southeast-2">Sydney</option><option value="ap-southeast-4">Melbourne</option><option value="us-east-1">US East (N. Virginia)</option><option value="us-west-2">US West (Oregon)</option></select></div>
+  <label for="claude" id="claudeName">Claude key</label><input type="password" id="claude" autocomplete="off">
+  <div class="row"><button id="save">Save keys</button></div>
+ </details>
+ <p class="small">While listening, call sound goes to ElevenLabs and its text to Claude, or to Claude on Amazon if you pick that. This app saves no sound, pictures or text. Tell people on the call that you use it.</p>
+</section>
+</main>
+<nav><div><button id="go" class="main">Start listening</button><button id="allow" hidden>Open System Settings</button><span id="msg" role="status"></span></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const WORD={now:'',open:'Not decided',decided:'Decided',problem:'Problem',going:'Being replaced'};
+const EMPTY={now:'',decided:[],me:[],nodes:[],questions:[]};
+const send=(cmd,more)=>window.webkit?.messageHandlers?.app?.postMessage({cmd,...more});
+let asked=0,S={phase:'idle',noteList:[]},first=true,lastScreen='',lastWins='';
+function draw(){
+ const st=S.screen||EMPTY,map=$('map'),edges=(S.screen?.edges||[]).map(e=>[e.from,e.to]),W=map.clientWidth;map.replaceChildren();
+ if(!st.nodes.length){map.style.height='0';return}
+ const pos={},depth={},idx=Object.fromEntries(st.nodes.map((n,k)=>[n.id,k]));
+ st.nodes.forEach(n=>{depth[n.id]=0;for(const[a,b]of edges)if(b===n.id&&idx[a]<idx[b])depth[n.id]=Math.max(depth[n.id],depth[a]+1)});
+ const layers=[];st.nodes.forEach(n=>(layers[depth[n.id]]??=[]).push(n));
+ const rows=[];layers.filter(Boolean).forEach(l=>{for(let k=0;k<l.length;k+=3)rows.push(l.slice(k,k+3))});
+ const gap=W<480?8:24,w=Math.min(170,(W-gap*2)/3),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');map.append(svg);
+ let y=0;for(const r of rows){let x=(W-(r.length*w+(r.length-1)*gap))/2,h=0;const made=[];
+  for(const n of r){const d=el('div','n '+n.status);d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;d.append(el('b','',n.label));if(WORD[n.status])d.append(el('i','',WORD[n.status]));if(n.note)d.append(el('span','',n.note));map.append(d);made.push([n,d,x]);h=Math.max(h,d.offsetHeight);x+=w+gap}
+  for(const[n,d,x]of made){d.style.minHeight=h+'px';pos[n.id]={x,y,h}}y+=h+36}
+ map.style.height=(y-36)+'px';
+ for(const[a,b]of edges){const p=pos[a],q=pos[b];if(!p||!q)continue;const path=document.createElementNS(ns,'path');let d;
+  if(q.y>p.y){const x1=p.x+w/2,y1=p.y+p.h,x2=q.x+w/2,y2=q.y-3;d=`M${x1} ${y1}C${x1} ${y1+22} ${x2} ${y2-22} ${x2} ${y2}m-4 -6l4 6l4 -6`}
+  else if(q.y===p.y){const r=q.x>p.x,x1=r?p.x+w:p.x,x2=r?q.x-2:q.x+w+2,yy=p.y+p.h/2;d=`M${x1} ${yy}L${x2} ${yy}`}
+  else{const x1=p.x+w,x2=q.x+w,y1=p.y+p.h/2,y2=q.y+q.h/2,o=Math.min(W+6,Math.max(x1,x2)+16);d=`M${x1} ${y1}C${o} ${y1} ${o} ${y2} ${x2+2} ${y2}m6 -4l-6 4l6 4`}
+  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','var(--mute)');path.setAttribute('stroke-width','2');svg.append(path)}
+ map.setAttribute('aria-label','Diagram: '+st.nodes.map(n=>[n.label,WORD[n.status],n.note].filter(Boolean).join(', ')).join('; '));
+}
+
+function fill(id,list){$(id).replaceChildren(...(list.length?list.map(t=>el('li','',t)):[el('li','small','Nothing yet')]))}
+window.show=s=>{
+ S=s;const st=s.screen||EMPTY,on=s.phase!=='idle',keys=s.hasClaudeKey&&s.hasElevenKey;
+ if(first){first=false;$('notes').value=s.notes;$('settings').open=!keys}
+ $('light').textContent={idle:'Not listening',starting:'Starting',listening:s.watching?'Listening and looking':'Listening',stopping:'Finishing'}[s.phase];
+ $('light').className=on?'on':'';
+ $('where').textContent=s.thinking?'Updating...':s.heardWords?`${s.heardWords} words heard`:'';
+ $('now').textContent=st.now||(s.phase==='listening'?'Listening. The first summary takes about a minute.':keys?'Ready when you are.':'Add your two keys in Settings to begin.');
+ $('live').hidden=!s.screen;$('help').hidden=!s.heardWords;
+ const key=JSON.stringify([s.screen,s.noteList]);
+ if(key!==lastScreen){lastScreen=key;
+  $('qs').replaceChildren(...(st.questions.length?st.questions.map(q=>{const li=el('li');li.append(el('p','q',q.q),el('p','why',q.why));const n=s.noteList[q.note-1];if(n)li.append(el('p','why','From your notes: '+n));return li}):[el('li','','Nothing to ask yet.')]));
+  fill('dec',st.decided);fill('me',st.me);draw()}
+ $('reply').textContent=s.reply;$('msg').textContent=s.message;$('allow').hidden=!s.needsPermission;
+ $('go').textContent=s.phase==='listening'||s.phase==='starting'?'Stop':s.phase==='stopping'?'Finishing...':'Start listening';
+ $('route').value=s.useBedrock?'bedrock':'claude';$('region').value=s.region;$('amazon').hidden=!s.useBedrock;$('route').disabled=$('region').disabled=on;
+ $('claudeName').textContent=s.useBedrock?'Bedrock API key':'Claude key';
+ $('go').disabled=s.phase==='stopping'||!keys;$('mic').disabled=$('window').disabled=on;
+ const wins=JSON.stringify(s.windows||[]);if(wins!==lastWins&&!on){lastWins=wins;const pick=$('window').value;
+  $('window').replaceChildren(...[{id:0,name:'No, only listen'},...s.windows].map(w=>{const o=el('option','',w.name);o.value=w.id;return o}));$('window').value=s.windows.some(w=>w.id==pick)?pick:'0'}
+ const placeholder=h=>h?'Saved. Paste a new one to replace it.':'Paste it here';
+ $('eleven').placeholder=placeholder(s.hasElevenKey);$('claude').placeholder=placeholder(s.hasClaudeKey);
+};
+$('go').onclick=()=>S.phase==='idle'?send('start',{mic:$('mic').checked,window:Number($('window').value)}):send('stop');
+$('save').onclick=()=>{send('keys',{claude:$('claude').value,eleven:$('eleven').value});$('claude').value=$('eleven').value=''};
+$('route').onchange=$('region').onchange=()=>{$('claude').value='';send('route',{bedrock:$('route').value==='bedrock',region:$('region').value})};
+$('notes').oninput=()=>send('notes',{notes:$('notes').value});
+$('toQ').onclick=()=>{if($('rough').value.trim())send('help',{kind:'question',rough:$('rough').value});else $('rough').focus()};
+$('explain').onclick=()=>send('help',{kind:'explain',rough:$('rough').value});
+$('window').onpointerdown=$('window').onfocus=()=>{const t=Date.now();if(t-asked>3000){asked=t;send('windows')}};
+$('allow').onclick=()=>send('permission');
+let lastW=0;const mapWatch=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w&&w!==lastW){lastW=w;draw()}});mapWatch.observe($('map'));
+send('ready');
+}
+</script></body></html>
